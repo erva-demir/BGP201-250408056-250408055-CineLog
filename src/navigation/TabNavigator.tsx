@@ -1,8 +1,10 @@
+
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
+import HomeScreen from '../screens/HomeScreen';
 
 export type MainTabParamList = {
   Home: undefined;
@@ -41,9 +43,7 @@ export default function TabNavigator() {
         },
       })}
     >
-      <Tab.Screen name="Home" options={{ title: 'Keşfet' }}>
-        {() => <PlaceholderScreen title="Keşfet Ekranı (10. Hafta)" />}
-      </Tab.Screen>
+     <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Keşfet' }} />
       <Tab.Screen name="Search" options={{ title: 'Arama' }}>
         {() => <PlaceholderScreen title="Arama Ekranı (11. Hafta)" />}
       </Tab.Screen>
