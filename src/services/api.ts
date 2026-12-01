@@ -4,20 +4,20 @@ const API_KEY = process.env.EXPO_PUBLIC_TMDB_API_KEY;
 const BASE_URL = 'https://api.themoviedb.org/3';
 export const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
 
-interface TMDBResponse {
+export interface TMDBResponse {
   page: number;
   results: Movie[];
   total_pages: number;
   total_results: number;
 }
 
-export const getTrendingMovies = async (): Promise<Movie[]> => {
+export const getTrendingMovies = async (page: number = 1): Promise<TMDBResponse> => {
   if (!API_KEY) {
     throw new Error('TMDB API anahtarı bulunamadı. Lütfen .env dosyasını kontrol edin.');
   }
 
   const response = await fetch(
-    `${BASE_URL}/trending/movie/week?api_key=${API_KEY}&language=tr-TR`
+    `${BASE_URL}/trending/movie/week?api_key=${API_KEY}&language=tr-TR&page=${page}`
   );
 
   if (!response.ok) {
@@ -25,10 +25,10 @@ export const getTrendingMovies = async (): Promise<Movie[]> => {
   }
 
   const data: TMDBResponse = await response.json();
-  return data.results;
+  return data;
 };
 
-export const searchMovies = async (query: string): Promise<Movie[]> => {
+export const searchMovies = async (query: string, page: number = 1): Promise<Movie[]> => {
   if (!API_KEY) {
     throw new Error('TMDB API anahtarı bulunamadı. Lütfen .env dosyasını kontrol edin.');
   }
@@ -40,7 +40,7 @@ export const searchMovies = async (query: string): Promise<Movie[]> => {
 
   const encodedQuery = encodeURIComponent(trimmedQuery);
   const response = await fetch(
-    `${BASE_URL}/search/movie?api_key=${API_KEY}&language=tr-TR&query=${encodedQuery}`
+    `${BASE_URL}/search/movie?api_key=${API_KEY}&language=tr-TR&query=${encodedQuery}&page=${page}`
   );
 
   if (!response.ok) {

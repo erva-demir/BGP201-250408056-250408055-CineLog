@@ -15,44 +15,62 @@ import { Movie } from '../types';
 
 export default function HomeScreen() {
   const [movies, setMovies] = useState<Movie[]>([]);
-  const [loading, setLoading] = useState(true); // ilk açılıştaki yükleniyor durumu
-  const [refreshing, setRefreshing] = useState(false); // aşağı çekerek yenileme durumu
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
-  // API'den trend filmleri çeken fonksiyon (async/await + try/catch)
-  const loadMovies = useCallback(async () => {
+  const loadMovies = useCallback(async (pageNum: number = 1, isAppend: boolean = false) => {
     try {
       setError('');
-      const data = await getTrendingMovies();
-      setMovies(data);
+      const data = await getTrendingMovies(pageNum);
+
+      if (isAppend) {
+        setMovies((prev) => {
+          const existingIds = new Set(prev.map((m) => m.id));
+          const uniqueNew = data.results.filter((m) => !existingIds.has(m.id));
+          return [...prev, ...uniqueNew];
+        });
+      } else {
+        setMovies(data.results);
+      }
+
+      setPage(data.page);
+      setTotalPages(data.total_pages);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Bilinmeyen bir hata oluştu.';
       setError(message);
     }
   }, []);
 
-  // Ekran ilk açıldığında verileri çek
   useEffect(() => {
     const firstLoad = async () => {
       setLoading(true);
-      await loadMovies();
+      await loadMovies(1, false);
       setLoading(false);
     };
     firstLoad();
   }, [loadMovies]);
 
-  // Aşağı çekince (pull-to-refresh) verileri yenile
   const handleRefresh = async () => {
     setRefreshing(true);
-    await loadMovies();
+    await loadMovies(1, false);
     setRefreshing(false);
   };
 
-  // "Tekrar Dene" butonu
   const handleRetry = async () => {
     setLoading(true);
-    await loadMovies();
+    await loadMovies(1, false);
     setLoading(false);
+  };
+
+  const handleLoadMore = async () => {
+    if (loadingMore || loading || refreshing || page >= totalPages) return;
+    setLoadingMore(true);
+    await loadMovies(page + 1, true);
+    setLoadingMore(false);
   };
 
   const renderMovie = ({ item }: { item: Movie }) => {
@@ -79,7 +97,6 @@ export default function HomeScreen() {
     );
   };
 
-  // 1) Yükleniyor durumu
   if (loading) {
     return (
       <View style={styles.center}>
@@ -89,7 +106,6 @@ export default function HomeScreen() {
     );
   }
 
-  // 2) Hata durumu (liste boşsa tam ekran hata göster)
   if (error && movies.length === 0) {
     return (
       <View style={styles.center}>
@@ -102,7 +118,6 @@ export default function HomeScreen() {
     );
   }
 
-  // 3) Veri listesi
   return (
     <View style={styles.container}>
       <FlatList
@@ -113,12 +128,21 @@ export default function HomeScreen() {
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
         ListHeaderComponent={
           <View>
             <Text style={styles.header}>Keşfet</Text>
             <Text style={styles.subHeader}>Bu haftanın trend filmleri</Text>
             {error ? <Text style={styles.inlineError}>{error}</Text> : null}
           </View>
+        }
+        ListFooterComponent={
+          loadingMore ? (
+            <View style={styles.footerLoader}>
+              <ActivityIndicator size="small" color={theme.colors.primary} />
+            </View>
+          ) : undefined
         }
         ListEmptyComponent={
           <Text style={styles.infoText}>Şu anda gösterilecek film bulunamadı.</Text>
@@ -242,5 +266,9 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     fontWeight: 'bold',
     fontSize: theme.fontSize.md,
+  },
+  footerLoader: {
+    paddingVertical: theme.spacing.md,
+    alignItems: 'center',
   },
 });
