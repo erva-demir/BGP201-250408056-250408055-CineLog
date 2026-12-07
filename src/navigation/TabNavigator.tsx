@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
 import HomeScreen from '../screens/HomeScreen';
+import SearchScreen from '../screens/SearchScreen';
 
 export type MainTabParamList = {
   Home: undefined;
@@ -44,9 +45,7 @@ export default function TabNavigator() {
       })}
     >
      <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Keşfet' }} />
-      <Tab.Screen name="Search" options={{ title: 'Arama' }}>
-        {() => <PlaceholderScreen title="Arama Ekranı (11. Hafta)" />}
-      </Tab.Screen>
+      <Tab.Screen name="Search" component={SearchScreen} options={{ title: 'Arama' }} />
       <Tab.Screen name="Watchlist" options={{ title: 'Listem' }}>
         {() => <PlaceholderScreen title="İzleme Listem (12. Hafta)" />}
       </Tab.Screen>

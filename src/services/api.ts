@@ -50,3 +50,19 @@ export const searchMovies = async (query: string, page: number = 1): Promise<Mov
   const data: TMDBResponse = await response.json();
   return data.results;
 };
+export const getMoviesByGenre = async (genreId: number, page: number = 1): Promise<Movie[]> => {
+  if (!API_KEY) {
+    throw new Error('TMDB API anahtarı bulunamadı. Lütfen .env dosyasını kontrol edin.');
+  }
+
+  const response = await fetch(
+    `${BASE_URL}/discover/movie?api_key=${API_KEY}&language=tr-TR&with_genres=${genreId}&sort_by=popularity.desc&page=${page}`
+  );
+
+  if (!response.ok) {
+    throw new Error(`Kategori filmleri alınamadı (Hata Kodu: ${response.status})`);
+  }
+
+  const data: TMDBResponse = await response.json();
+  return data.results;
+};
