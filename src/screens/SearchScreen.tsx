@@ -11,10 +11,13 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import MovieCard from '../components/MovieCard';
 import { theme } from '../constants/theme';
 import { getMoviesByGenre, searchMovies } from '../services/api';
 import { Movie } from '../types';
+import type { RootStackParamList } from '../navigation/AppNavigator';
 
 interface GenreOption {
   id: number;
@@ -37,6 +40,8 @@ interface MovieSection {
 }
 
 export default function SearchScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const openDetail = (movie: Movie) => navigation.navigate('Detail', { movie });
   const [query, setQuery] = useState('');
   const [selectedGenre, setSelectedGenre] = useState<number>(0);
   const [results, setResults] = useState<Movie[]>([]);
@@ -175,7 +180,7 @@ export default function SearchScreen() {
         <FlatList
           data={results}
           keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => <MovieCard movie={item} />}
+          renderItem={({ item }) => <MovieCard movie={item} onPress={openDetail} />}
           numColumns={2}
           columnWrapperStyle={styles.row}
           contentContainerStyle={styles.listContent}
@@ -195,7 +200,7 @@ export default function SearchScreen() {
           renderItem={({ item: pair }) => (
             <View style={styles.row}>
               {pair.map((movie) => (
-                <MovieCard key={movie.id} movie={movie} />
+                <MovieCard key={movie.id} movie={movie} onPress={openDetail} />
               ))}
             </View>
           )}
@@ -272,6 +277,7 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.sm,
   },
   row: {
+    flexDirection: 'row',
     justifyContent: 'space-between',
   },
   center: {

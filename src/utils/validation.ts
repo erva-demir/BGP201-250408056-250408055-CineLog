@@ -71,3 +71,30 @@ export const validateConfirmPassword = (
   }
   return valid();
 };
+/* ---------------------- İnceleme (Detay ekranı) formu ---------------------- */
+
+export const MIN_COMMENT_LENGTH = 10;
+export const MAX_COMMENT_LENGTH = 500;
+
+/** Puan kontrolü: 1 ile 5 arasında bir değer seçilmiş olmalı */
+export const validateRating = (rating: number): ValidationResult => {
+  if (rating < 1 || rating > 5) {
+    return invalid('Lütfen 1 ile 5 arasında bir puan seçin.');
+  }
+  return valid();
+};
+
+/** Yorum kontrolü: boş olmamalı, 10-500 karakter arası olmalı */
+export const validateComment = (comment: string): ValidationResult => {
+  const required = validateRequired(comment, 'Yorum');
+  if (!required.isValid) return required;
+
+  const length = comment.trim().length;
+  if (length < MIN_COMMENT_LENGTH) {
+    return invalid(`Yorum en az ${MIN_COMMENT_LENGTH} karakter olmalıdır.`);
+  }
+  if (length > MAX_COMMENT_LENGTH) {
+    return invalid(`Yorum en fazla ${MAX_COMMENT_LENGTH} karakter olabilir.`);
+  }
+  return valid();
+};

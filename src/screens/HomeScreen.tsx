@@ -2,18 +2,22 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Image,
   RefreshControl,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import MovieCard from '../components/MovieCard';
 import { theme } from '../constants/theme';
-import { getTrendingMovies, IMAGE_BASE_URL } from '../services/api';
+import { getTrendingMovies } from '../services/api';
 import { Movie } from '../types';
+import type { RootStackParamList } from '../navigation/AppNavigator';
 
 export default function HomeScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [movies, setMovies] = useState<Movie[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -73,29 +77,10 @@ export default function HomeScreen() {
     setLoadingMore(false);
   };
 
-  const renderMovie = ({ item }: { item: Movie }) => {
-    const posterUrl = item.poster_path ? `${IMAGE_BASE_URL}${item.poster_path}` : null;
-    const year = item.release_date ? item.release_date.slice(0, 4) : '—';
-
-    return (
-      <View style={styles.card}>
-        {posterUrl ? (
-          <Image source={{ uri: posterUrl }} style={styles.poster} resizeMode="cover" />
-        ) : (
-          <View style={[styles.poster, styles.posterPlaceholder]}>
-            <Text style={styles.placeholderText}>Afiş yok</Text>
-          </View>
-        )}
-        <Text style={styles.movieTitle} numberOfLines={2}>
-          {item.title}
-        </Text>
-        <View style={styles.metaRow}>
-          <Text style={styles.metaText}>{year}</Text>
-          <Text style={styles.rating}>★ {item.vote_average.toFixed(1)}</Text>
-        </View>
-      </View>
-    );
-  };
+  // Karta dokununca detay ekranına film bilgisiyle git
+  const renderMovie = ({ item }: { item: Movie }) => (
+    <MovieCard movie={item} onPress={(movie) => navigation.navigate('Detail', { movie })} />
+  );
 
   if (loading) {
     return (
@@ -189,49 +174,6 @@ const styles = StyleSheet.create({
   },
   row: {
     justifyContent: 'space-between',
-  },
-  card: {
-    width: '48%',
-    backgroundColor: theme.colors.surface,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    marginBottom: theme.spacing.md,
-    overflow: 'hidden',
-  },
-  poster: {
-    width: '100%',
-    aspectRatio: 2 / 3,
-  },
-  posterPlaceholder: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: theme.colors.border,
-  },
-  placeholderText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.sm,
-  },
-  movieTitle: {
-    color: theme.colors.text,
-    fontSize: theme.fontSize.md,
-    fontWeight: 'bold',
-    marginTop: theme.spacing.xs,
-    paddingHorizontal: theme.spacing.xs,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: theme.spacing.xs,
-  },
-  metaText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.sm,
-  },
-  rating: {
-    color: theme.colors.primary,
-    fontSize: theme.fontSize.sm,
-    fontWeight: 'bold',
   },
   infoText: {
     color: theme.colors.textSecondary,
