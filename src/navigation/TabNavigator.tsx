@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
 import HomeScreen from '../screens/HomeScreen';
 import SearchScreen from '../screens/SearchScreen';
+import WatchlistScreen from '../screens/WatchlistScreen';
 import { useAuth } from '../context/AuthContext';
 
 export type MainTabParamList = {
@@ -15,12 +16,6 @@ export type MainTabParamList = {
 };
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
-
-const PlaceholderScreen = ({ title }: { title: string }) => (
-  <View style={styles.placeholder}>
-    <Text style={styles.placeholderText}>{title}</Text>
-  </View>
-);
 
 export default function TabNavigator() {
   const { user, logout } = useAuth();
@@ -70,9 +65,7 @@ export default function TabNavigator() {
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Keşfet' }} />
       <Tab.Screen name="Search" component={SearchScreen} options={{ title: 'Arama' }} />
-      <Tab.Screen name="Watchlist" options={{ title: 'Listem' }}>
-        {() => <PlaceholderScreen title="İzleme Listem (12. Hafta)" />}
-      </Tab.Screen>
+      <Tab.Screen name="Watchlist" component={WatchlistScreen} options={{ title: 'Listem' }} />
       <Tab.Screen name="Profile" options={{ title: 'Profil' }}>
         {() => (
           <View style={styles.placeholder}>
