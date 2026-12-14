@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -19,11 +20,13 @@ import {
   validateConfirmPassword,
 } from '../utils/validation';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { useAuth } from '../context/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 type FieldName = 'name' | 'email' | 'password' | 'confirm';
 
 export default function RegisterScreen({ navigation }: Props) {
+  const { register } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,13 +38,13 @@ export default function RegisterScreen({ navigation }: Props) {
   const [confirmError, setConfirmError] = useState('');
 
   const [focusedField, setFocusedField] = useState<FieldName | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  // Klavyede "İleri" tuşuyla inputlar arası geçiş için referanslar
   const emailRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const confirmRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     const nameCheck = validateDisplayName(name);
     const emailCheck = validateEmail(email);
     const passCheck = validatePassword(password);
@@ -56,9 +59,23 @@ export default function RegisterScreen({ navigation }: Props) {
       return;
     }
 
-    // H12'de burası Firebase createUserWithEmailAndPassword ile değiştirilecek
-    Alert.alert('Başarılı', 'Kayıt oluşturuldu, giriş yapabilirsiniz.');
-    navigation.navigate('Login');
+    try {
+      setSubmitting(true);
+      await register(name, email, password);
+      // Kayıt başarılı olduğunda Firebase otomatik giriş yapar ve AppNavigator MainTabs'a geçer
+    } catch (error: any) {
+      let message = 'Kayıt oluşturulamadı. Lütfen tekrar deneyin.';
+      if (error?.code === 'auth/email-already-in-use') {
+        message = 'Bu e-posta adresi zaten kayıtlı.';
+      } else if (error?.code === 'auth/weak-password') {
+        message = 'Şifre en az 6 karakter olmalıdır.';
+      } else if (error?.code === 'auth/invalid-email') {
+        message = 'Geçersiz e-posta adresi.';
+      }
+      Alert.alert('Kayıt Hatası', message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputStyle = (field: FieldName, hasError: boolean) => [
@@ -163,11 +180,20 @@ export default function RegisterScreen({ navigation }: Props) {
           />
           {confirmError ? <Text style={styles.errorText}>{confirmError}</Text> : null}
 
-          <TouchableOpacity style={styles.button} onPress={handleRegister} activeOpacity={0.8}>
-            <Text style={styles.buttonText}>Kayıt Ol</Text>
+          <TouchableOpacity
+            style={[styles.button, submitting && { opacity: 0.7 }]}
+            onPress={handleRegister}
+            activeOpacity={0.8}
+            disabled={submitting}
+          >
+            {submitting ? (
+              <ActivityIndicator color={theme.colors.text} />
+            ) : (
+              <Text style={styles.buttonText}>Kayıt Ol</Text>
+            )}
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity onPress={() => navigation.goBack()} disabled={submitting}>
             <Text style={styles.linkText}>
               Zaten hesabın var mı? <Text style={styles.linkHighlight}>Giriş Yap</Text>
             </Text>

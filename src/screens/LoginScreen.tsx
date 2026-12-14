@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   Text,
   TextInput,
   TouchableOpacity,
@@ -11,18 +13,21 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { theme } from '../constants/theme';
 import { validateEmail, validatePassword } from '../utils/validation';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { useAuth } from '../context/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
 export default function LoginScreen({ navigation }: Props) {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const passwordInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const emailCheck = validateEmail(email);
     const passwordCheck = validatePassword(password);
 
@@ -31,7 +36,21 @@ export default function LoginScreen({ navigation }: Props) {
 
     if (!emailCheck.isValid || !passwordCheck.isValid) return;
 
-    navigation.replace('MainTabs');
+    try {
+      setSubmitting(true);
+      await login(email, password);
+      // AuthContext user state'i güncellendiğinde AppNavigator otomatik MainTabs'a geçecek
+    } catch (error: any) {
+      let message = 'Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.';
+      if (error?.code === 'auth/invalid-credential' || error?.code === 'auth/wrong-password' || error?.code === 'auth/user-not-found') {
+        message = 'E-posta adresi veya şifre hatalı.';
+      } else if (error?.code === 'auth/too-many-requests') {
+        message = 'Çok fazla başarısız deneme yaptınız. Lütfen biraz bekleyin.';
+      }
+      Alert.alert('Giriş Hatası', message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -68,11 +87,19 @@ export default function LoginScreen({ navigation }: Props) {
       />
       {passwordError ? <Text style={styles.errorText}>{passwordError}</Text> : null}
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Giriş Yap</Text>
+      <TouchableOpacity
+        style={[styles.button, submitting && { opacity: 0.7 }]}
+        onPress={handleLogin}
+        disabled={submitting}
+      >
+        {submitting ? (
+          <ActivityIndicator color={theme.colors.text} />
+        ) : (
+          <Text style={styles.buttonText}>Giriş Yap</Text>
+        )}
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+      <TouchableOpacity onPress={() => navigation.navigate('Register')} disabled={submitting}>
         <Text style={styles.linkText}>Hesabın yok mu? Kayıt Ol</Text>
       </TouchableOpacity>
     </KeyboardAvoidingView>
