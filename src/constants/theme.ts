@@ -8,6 +8,12 @@ export const theme = {
     border: '#2C313D',
     error: '#FF4D4F',
     success: '#52C41A',
+    gold: '#F5B841',
+    purple: '#7C4DFF',
+    info: '#4DA6FF',
+    youtube: '#FF0000',
+    shadow: '#000000',
+    overlay: 'rgba(0, 0, 0, 0.78)',
   },
   spacing: {
     xs: 4,

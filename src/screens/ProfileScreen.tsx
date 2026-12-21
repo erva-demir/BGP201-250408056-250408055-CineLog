@@ -11,6 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
+import ProfilePhotoPicker from '../components/ProfilePhotoPicker';
 import { subscribeToWatchlist, WatchlistItem } from '../services/watchlist';
 
 interface BadgeInfo {
@@ -26,7 +27,7 @@ function getCinephileBadge(watchedCount: number): BadgeInfo {
       title: 'Sinefil Üstadı',
       subtitle: '10+ yapım izlendi — Gerçek bir sinema tutkunu!',
       icon: 'trophy',
-      color: '#F5B841',
+      color: theme.colors.gold,
     };
   }
   if (watchedCount >= 5) {
@@ -34,7 +35,7 @@ function getCinephileBadge(watchedCount: number): BadgeInfo {
       title: 'Film Kurdu',
       subtitle: '5+ yapım izlendi — Harika gidiyorsun!',
       icon: 'star',
-      color: '#7C4DFF',
+      color: theme.colors.purple,
     };
   }
   if (watchedCount >= 1) {
@@ -126,9 +127,7 @@ export default function ProfileScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Kullanıcı Bilgisi */}
       <View style={styles.headerCard}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initial}</Text>
-        </View>
+        {user ? <ProfilePhotoPicker uid={user.uid} initial={initial} /> : null}
         <Text style={styles.name}>{user?.displayName || 'CineLog Kullanıcısı'}</Text>
         <Text style={styles.email}>{user?.email}</Text>
       </View>
@@ -161,13 +160,13 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.statCard}>
-          <Ionicons name="time-outline" size={24} color="#4DA6FF" />
+          <Ionicons name="time-outline" size={24} color={theme.colors.info} />
           <Text style={styles.statValue}>{estimatedHours} sa</Text>
           <Text style={styles.statLabel}>Tahmini Süre</Text>
         </View>
 
         <View style={styles.statCard}>
-          <Ionicons name="star-outline" size={24} color="#F5B841" />
+          <Ionicons name="star-outline" size={24} color={theme.colors.gold} />
           <Text style={styles.statValue}>{avgRating}</Text>
           <Text style={styles.statLabel}>Ort. TMDB Puanı</Text>
         </View>
@@ -200,16 +199,6 @@ const styles = StyleSheet.create({
     padding: theme.spacing.lg,
     marginBottom: theme.spacing.md,
   },
-  avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: theme.colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: theme.spacing.sm,
-  },
-  avatarText: { color: theme.colors.text, fontSize: 30, fontWeight: 'bold' },
   name: { color: theme.colors.text, fontSize: theme.fontSize.xl, fontWeight: 'bold' },
   email: { color: theme.colors.textSecondary, fontSize: theme.fontSize.sm, marginTop: 4 },
   badgeCard: {
