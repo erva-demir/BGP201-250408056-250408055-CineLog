@@ -7,6 +7,7 @@ import HomeScreen from '../screens/HomeScreen';
 import SearchScreen from '../screens/SearchScreen';
 import WatchlistScreen from '../screens/WatchlistScreen';
 import { useAuth } from '../context/AuthContext';
+import ProfileScreen from '../screens/ProfileScreen';
 
 export type MainTabParamList = {
   Home: undefined;
@@ -66,19 +67,7 @@ export default function TabNavigator() {
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Keşfet' }} />
       <Tab.Screen name="Search" component={SearchScreen} options={{ title: 'Arama' }} />
       <Tab.Screen name="Watchlist" component={WatchlistScreen} options={{ title: 'Listem' }} />
-      <Tab.Screen name="Profile" options={{ title: 'Profil' }}>
-        {() => (
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderText}>
-              {user?.displayName || user?.email || 'Kullanıcı'}
-            </Text>
-            <Text style={styles.subText}>Profil Ekranı (13. Hafta)</Text>
-            <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-              <Text style={styles.logoutButtonText}>Çıkış Yap</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </Tab.Screen>
+      <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profil' }} />
     </Tab.Navigator>
   );
 }
