@@ -66,3 +66,30 @@ export const getMoviesByGenre = async (genreId: number, page: number = 1): Promi
   const data: TMDBResponse = await response.json();
   return data.results;
 };
+
+interface TMDBVideo {
+  key: string;
+  site: string;
+  type: string;
+}
+
+// Filmin YouTube fragman kodunu döndürür; Türkçe yoksa İngilizceye bakar, hiç yoksa null
+export const getMovieTrailerKey = async (movieId: number): Promise<string | null> => {
+  if (!API_KEY) {
+    throw new Error('TMDB API anahtarı bulunamadı. Lütfen .env dosyasını kontrol edin.');
+  }
+
+  for (const language of ['tr-TR', 'en-US']) {
+    const response = await fetch(
+      `${BASE_URL}/movie/${movieId}/videos?api_key=${API_KEY}&language=${language}`
+    );
+    if (!response.ok) {
+      throw new Error(`Fragman bilgisi alınamadı (Hata Kodu: ${response.status})`);
+    }
+    const data: { results: TMDBVideo[] } = await response.json();
+    const youtube = data.results.filter((v) => v.site === 'YouTube');
+    const trailer = youtube.find((v) => v.type === 'Trailer') ?? youtube[0];
+    if (trailer) return trailer.key;
+  }
+  return null;
+};

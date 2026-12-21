@@ -4,10 +4,8 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
-  Linking,
   Platform,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,6 +13,7 @@ import {
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
+import MovieActions from '../components/MovieActions';
 import ReviewForm, { ReviewInput } from '../components/ReviewForm';
 import { theme } from '../constants/theme';
 import { IMAGE_BASE_URL } from '../services/api';
@@ -38,7 +37,6 @@ export default function DetailScreen({ route }: Props) {
   const [savedReview, setSavedReview] = useState<Review | null>(null);
   const [inList, setInList] = useState(false);
   const [listBusy, setListBusy] = useState(false);
-  const [trailerLoading, setTrailerLoading] = useState(false);
 
   const posterUrl = movie.poster_path ? `${IMAGE_BASE_URL}${movie.poster_path}` : null;
   const year = movie.release_date ? movie.release_date.slice(0, 4) : '—';
@@ -80,51 +78,6 @@ export default function DetailScreen({ route }: Props) {
       Alert.alert('Hata', 'İzleme listesi güncellenemedi. Lütfen tekrar deneyin.');
     } finally {
       setListBusy(false);
-    }
-  };
-
-  // YouTube Fragman Aç
-  const handleWatchTrailer = async () => {
-    setTrailerLoading(true);
-    try {
-      const apiKey = process.env.EXPO_PUBLIC_TMDB_API_KEY;
-      let youtubeUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
-        `${movie.title} ${year} fragman`,
-      )}`;
-
-      if (apiKey) {
-        const res = await fetch(
-          `https://api.themoviedb.org/3/movie/${movie.id}/videos?api_key=${apiKey}&language=tr-TR`,
-        );
-        const data = await res.json();
-        const videos = data?.results || [];
-        const trailer =
-          videos.find((v: any) => v.site === 'YouTube' && v.type === 'Trailer') ||
-          videos.find((v: any) => v.site === 'YouTube');
-
-        if (trailer?.key) {
-          youtubeUrl = `https://www.youtube.com/watch?v=${trailer.key}`;
-        }
-      }
-
-      await Linking.openURL(youtubeUrl);
-    } catch {
-      Alert.alert('Hata', 'Fragman açılamadı. İnternet bağlantını kontrol et.');
-    } finally {
-      setTrailerLoading(false);
-    }
-  };
-
-  // Film Paylaş (WhatsApp vb.)
-  const handleShare = async () => {
-    try {
-      await Share.share({
-        message: `🎬 "${movie.title}" (${year})\n⭐ TMDB: ${movie.vote_average.toFixed(
-          1,
-        )}/10\n\nCineLog'da keşfettim, kesinlikle göz atmalısın!`,
-      });
-    } catch {
-      Alert.alert('Hata', 'Paylaşım başlatılamadı.');
     }
   };
 
@@ -197,33 +150,7 @@ export default function DetailScreen({ route }: Props) {
           )}
         </TouchableOpacity>
 
-        {/* Fragman İzle & Paylaş Butonları */}
-        <View style={styles.actionRow}>
-          <TouchableOpacity
-            style={styles.trailerButton}
-            onPress={handleWatchTrailer}
-            disabled={trailerLoading}
-            activeOpacity={0.8}
-          >
-            {trailerLoading ? (
-              <ActivityIndicator size="small" color={theme.colors.text} />
-            ) : (
-              <>
-                <Ionicons name="logo-youtube" size={18} color="#FF0000" />
-                <Text style={styles.actionButtonText}>Fragman İzle</Text>
-              </>
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.shareButton}
-            onPress={handleShare}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="share-social-outline" size={18} color={theme.colors.text} />
-            <Text style={styles.actionButtonText}>Paylaş</Text>
-          </TouchableOpacity>
-        </View>
+        <MovieActions movie={movie} />
 
         <Text style={styles.sectionTitle}>Özet</Text>
         <Text style={styles.overview}>
@@ -303,39 +230,6 @@ const styles = StyleSheet.create({
   },
   listButtonActive: { backgroundColor: theme.colors.primary },
   listButtonText: { color: theme.colors.text, fontWeight: 'bold', marginLeft: theme.spacing.sm },
-  actionRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: theme.spacing.sm,
-    gap: theme.spacing.sm,
-  },
-  trailerButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: 20,
-    paddingVertical: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.md,
-  },
-  shareButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: 20,
-    paddingVertical: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.md,
-  },
-  actionButtonText: {
-    color: theme.colors.text,
-    fontWeight: '600',
-    fontSize: theme.fontSize.sm,
-    marginLeft: 6,
-  },
   sectionTitle: {
     color: theme.colors.text,
     fontSize: theme.fontSize.lg,

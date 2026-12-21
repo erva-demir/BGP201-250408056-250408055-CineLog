@@ -47,7 +47,7 @@ export const addToWatchlist = async (uid: string, movie: Movie): Promise<void> =
   await setDoc(watchlistDoc(uid, movie.id), item);
 };
 
-// READ (canlı dinleme)
+// READ: onSnapshot ile canlı dinleme; listede değişiklik olunca onChange tekrar çağrılır
 export const subscribeToWatchlist = (
   uid: string,
   onChange: (items: WatchlistItem[]) => void,
@@ -67,11 +67,13 @@ export const subscribeToWatchlist = (
   );
 };
 
+// Detay ekranındaki "Listeme Ekle" butonunun durumu için
 export const isInWatchlist = async (uid: string, movieId: number): Promise<boolean> => {
   const snapshot = await getDoc(watchlistDoc(uid, movieId));
   return snapshot.exists();
 };
 
+// Listedeki kaydı Detay ekranına gönderilecek Movie nesnesine çevirir
 export const toMovie = (item: WatchlistItem): Movie => ({
   id: item.movieId,
   title: item.title,
@@ -91,7 +93,7 @@ export const removeFromWatchlist = async (uid: string, movieId: number) => {
   await deleteDoc(watchlistDoc(uid, movieId));
 };
 
-// İncelemeler (puan + not)
+// İncelemeler (puan + not): setDoc aynı belgenin üzerine yazdığı için hem ekler hem günceller
 export const saveReview = async (review: Review): Promise<void> => {
   await setDoc(reviewDoc(review.userId, review.movieId), review);
 };

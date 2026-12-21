@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  RefreshControl,
   ScrollView,
   SectionList,
   StyleSheet,
@@ -14,25 +15,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import MovieCard from '../components/MovieCard';
+import { GENRES } from '../constants/genres';
 import { theme } from '../constants/theme';
 import { getMoviesByGenre, searchMovies } from '../services/api';
 import { Movie } from '../types';
 import type { RootStackParamList } from '../navigation/AppNavigator';
-
-interface GenreOption {
-  id: number;
-  name: string;
-}
-
-const GENRES: GenreOption[] = [
-  { id: 0, name: 'Tümü' },
-  { id: 28, name: 'Aksiyon' },
-  { id: 878, name: 'Bilim Kurgu' },
-  { id: 18, name: 'Dram' },
-  { id: 35, name: 'Komedi' },
-  { id: 53, name: 'Gerilim' },
-  { id: 27, name: 'Korku' },
-];
 
 interface MovieSection {
   title: string;
@@ -48,41 +35,55 @@ export default function SearchScreen() {
   const [sections, setSections] = useState<MovieSection[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
-  // İlk açılışta SectionList vitrini için 2 popüler kategoriyi yükle (Bonus +1 puan)
-  useEffect(() => {
-    const loadInitialSections = async () => {
-      try {
-        setLoading(true);
-        setError('');
-        const [actionMovies, sciFiMovies] = await Promise.all([
-          getMoviesByGenre(28, 1),
-          getMoviesByGenre(878, 1),
-        ]);
+  // 2 sütunlu görünüm için filmleri ikili gruplara ayır
+  const chunkPairs = (list: Movie[]): Movie[][] => {
+    const pairs: Movie[][] = [];
+    for (let i = 0; i < Math.min(list.length, 6); i += 2) {
+      pairs.push(list.slice(i, i + 2));
+    }
+    return pairs;
+  };
 
-        // 2 sütunlu görünüm için filmleri ikili gruplara ayır
-        const chunkPairs = (list: Movie[]): Movie[][] => {
-          const pairs: Movie[][] = [];
-          for (let i = 0; i < Math.min(list.length, 6); i += 2) {
-            pairs.push(list.slice(i, i + 2));
-          }
-          return pairs;
-        };
-
-        setSections([
-          { title: 'Öne Çıkan Aksiyon Filmleri', data: chunkPairs(actionMovies) },
-          { title: 'Popüler Bilim Kurgu Yapımları', data: chunkPairs(sciFiMovies) },
-        ]);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Kategoriler yüklenemedi.';
-        setError(message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadInitialSections();
+  // SectionList vitrini için 2 popüler kategoriyi çeker (Bonus +1 puan)
+  const loadSections = useCallback(async () => {
+    try {
+      setError('');
+      const [actionMovies, sciFiMovies] = await Promise.all([
+        getMoviesByGenre(28, 1),
+        getMoviesByGenre(878, 1),
+      ]);
+      setSections([
+        { title: 'Öne Çıkan Aksiyon Filmleri', data: chunkPairs(actionMovies) },
+        { title: 'Popüler Bilim Kurgu Yapımları', data: chunkPairs(sciFiMovies) },
+      ]);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Kategoriler yüklenemedi.';
+      setError(message);
+    }
   }, []);
+
+  // Arama metni ve seçili türe göre sonuçları çeker
+  const fetchResults = async (text: string, genreId: number): Promise<Movie[]> => {
+    if (text) {
+      const searched = await searchMovies(text, 1);
+      return genreId === 0
+        ? searched
+        : searched.filter((movie) => movie.genre_ids?.includes(genreId));
+    }
+    return getMoviesByGenre(genreId, 1);
+  };
+
+  // İlk açılışta vitrini yükle
+  useEffect(() => {
+    const firstLoad = async () => {
+      setLoading(true);
+      await loadSections();
+      setLoading(false);
+    };
+    firstLoad();
+  }, [loadSections]);
 
   // Arama metni veya seçili tür değiştiğinde dinamik filtreleme (400ms debounce)
   useEffect(() => {
@@ -98,18 +99,7 @@ export default function SearchScreen() {
       try {
         setLoading(true);
         setError('');
-
-        if (trimmed) {
-          const searched = await searchMovies(trimmed, 1);
-          const filtered =
-            selectedGenre === 0
-              ? searched
-              : searched.filter((movie) => movie.genre_ids?.includes(selectedGenre));
-          setResults(filtered);
-        } else {
-          const byGenre = await getMoviesByGenre(selectedGenre, 1);
-          setResults(byGenre);
-        }
+        setResults(await fetchResults(trimmed, selectedGenre));
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Arama sırasında hata oluştu.';
         setError(message);
@@ -120,6 +110,29 @@ export default function SearchScreen() {
 
     return () => clearTimeout(timer);
   }, [query, selectedGenre]);
+
+  // Aşağı çekerek yenileme: vitrindeysen kategorileri, aramadaysan sonuçları yeniler
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    const trimmed = query.trim();
+    try {
+      setError('');
+      if (!trimmed && selectedGenre === 0) await loadSections();
+      else setResults(await fetchResults(trimmed, selectedGenre));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Yenileme sırasında hata oluştu.');
+    }
+    setRefreshing(false);
+  };
+
+  const refreshControl = (
+    <RefreshControl
+      refreshing={refreshing}
+      onRefresh={handleRefresh}
+      tintColor={theme.colors.primary}
+      colors={[theme.colors.primary]}
+    />
+  );
 
   const isFiltering = query.trim().length > 0 || selectedGenre !== 0;
 
@@ -174,6 +187,9 @@ export default function SearchScreen() {
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity style={styles.retryButton} onPress={handleRefresh}>
+            <Text style={styles.genreTextActive}>Tekrar Dene</Text>
+          </TouchableOpacity>
         </View>
       ) : isFiltering ? (
         /* Dinamik Arama / Kategori Sonuçları (FlatList) */
@@ -185,6 +201,7 @@ export default function SearchScreen() {
           columnWrapperStyle={styles.row}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
+          refreshControl={refreshControl}
           ListEmptyComponent={
             <Text style={styles.infoText}>Aramanızla eşleşen film bulunamadı.</Text>
           }
@@ -206,6 +223,7 @@ export default function SearchScreen() {
           )}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
+          refreshControl={refreshControl}
         />
       )}
     </View>
@@ -213,11 +231,7 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-    paddingHorizontal: theme.spacing.md,
-  },
+  container: { flex: 1, backgroundColor: theme.colors.background, paddingHorizontal: theme.spacing.md },
   header: {
     fontSize: theme.fontSize.xl,
     fontWeight: 'bold',
@@ -241,9 +255,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.md,
     marginLeft: theme.spacing.sm,
   },
-  genreWrapper: {
-    marginVertical: theme.spacing.md,
-  },
+  genreWrapper: { marginVertical: theme.spacing.md },
   genreChip: {
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
@@ -253,21 +265,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     marginRight: theme.spacing.sm,
   },
-  genreChipActive: {
-    backgroundColor: theme.colors.primary,
-    borderColor: theme.colors.primary,
-  },
-  genreText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.sm,
-    fontWeight: '600',
-  },
-  genreTextActive: {
-    color: theme.colors.text,
-  },
-  listContent: {
-    paddingBottom: theme.spacing.xl,
-  },
+  genreChipActive: { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary },
+  genreText: { color: theme.colors.textSecondary, fontSize: theme.fontSize.sm, fontWeight: '600' },
+  genreTextActive: { color: theme.colors.text },
+  listContent: { paddingBottom: theme.spacing.xl },
   sectionTitle: {
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
@@ -276,24 +277,20 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.sm,
     marginBottom: theme.spacing.sm,
   },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   infoText: {
     color: theme.colors.textSecondary,
     fontSize: theme.fontSize.md,
     marginTop: theme.spacing.md,
     textAlign: 'center',
   },
-  errorText: {
-    color: theme.colors.error,
-    fontSize: theme.fontSize.md,
-    textAlign: 'center',
+  errorText: { color: theme.colors.error, fontSize: theme.fontSize.md, textAlign: 'center' },
+  retryButton: {
+    backgroundColor: theme.colors.primary,
+    borderRadius: 8,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.lg,
+    marginTop: theme.spacing.md,
   },
 });

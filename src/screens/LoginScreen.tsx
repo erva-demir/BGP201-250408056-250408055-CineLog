@@ -10,6 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { FirebaseError } from 'firebase/app';
 import { theme } from '../constants/theme';
 import { validateEmail, validatePassword } from '../utils/validation';
 import { RootStackParamList } from '../navigation/AppNavigator';
@@ -40,11 +41,12 @@ export default function LoginScreen({ navigation }: Props) {
       setSubmitting(true);
       await login(email, password);
       // AuthContext user state'i güncellendiğinde AppNavigator otomatik MainTabs'a geçecek
-    } catch (error: any) {
+    } catch (error) {
+      const code = error instanceof FirebaseError ? error.code : '';
       let message = 'Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.';
-      if (error?.code === 'auth/invalid-credential' || error?.code === 'auth/wrong-password' || error?.code === 'auth/user-not-found') {
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
         message = 'E-posta adresi veya şifre hatalı.';
-      } else if (error?.code === 'auth/too-many-requests') {
+      } else if (code === 'auth/too-many-requests') {
         message = 'Çok fazla başarısız deneme yaptınız. Lütfen biraz bekleyin.';
       }
       Alert.alert('Giriş Hatası', message);

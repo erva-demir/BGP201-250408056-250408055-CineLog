@@ -41,7 +41,7 @@ export default function WatchlistScreen() {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
 
-  // READ
+  // READ: Firestore'u canlı dinler; ekrandan çıkınca dinlemeyi bırakır (unsubscribe)
   useEffect(() => {
     if (!user) {
       setItems([]);
@@ -64,7 +64,7 @@ export default function WatchlistScreen() {
     return unsubscribe;
   }, [user]);
 
-  // UPDATE
+  // UPDATE: "İzlendi" durumunu tersine çevirir
   const handleToggleWatched = async (item: WatchlistItem) => {
     if (!user) return;
     try {
@@ -74,7 +74,7 @@ export default function WatchlistScreen() {
     }
   };
 
-  // DELETE
+  // DELETE: Onay alıp filmi listeden çıkarır
   const handleRemove = (item: WatchlistItem) => {
     if (!user) return;
     Alert.alert('Listeden çıkar', `"${item.title}" izleme listenden silinsin mi?`, [
@@ -93,6 +93,7 @@ export default function WatchlistScreen() {
     ]);
   };
 
+  // Özet sayısı ve seçili filtreye (Tümü / İzlenecek / İzlendi) göre görünen liste
   const watchedCount = items.filter((i) => i.watched).length;
   const visibleItems = items.filter((i) =>
     filter === 'all' ? true : filter === 'watched' ? i.watched : !i.watched,

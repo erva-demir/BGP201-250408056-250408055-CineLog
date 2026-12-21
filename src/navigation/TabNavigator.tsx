@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
@@ -19,7 +19,7 @@ export type MainTabParamList = {
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function TabNavigator() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
 
   const handleLogout = () => {
     Alert.alert('Çıkış Yap', 'Hesabınızdan çıkış yapmak istiyor musunuz?', [
@@ -73,36 +73,7 @@ export default function TabNavigator() {
 }
 
 const styles = StyleSheet.create({
-  placeholder: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: theme.spacing.lg,
-  },
-  placeholderText: {
-    color: theme.colors.text,
-    fontSize: theme.fontSize.lg,
-    fontWeight: 'bold',
-  },
-  subText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.sm,
-    marginTop: theme.spacing.xs,
-    marginBottom: theme.spacing.lg,
-  },
   logoutHeaderBtn: {
     marginRight: theme.spacing.md,
-  },
-  logoutButton: {
-    backgroundColor: theme.colors.primary,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: 8,
-  },
-  logoutButtonText: {
-    color: theme.colors.text,
-    fontWeight: 'bold',
-    fontSize: theme.fontSize.md,
   },
 });

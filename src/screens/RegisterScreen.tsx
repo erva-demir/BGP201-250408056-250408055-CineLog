@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { FirebaseError } from 'firebase/app';
 import { theme } from '../constants/theme';
 import {
   validateDisplayName,
@@ -63,13 +64,14 @@ export default function RegisterScreen({ navigation }: Props) {
       setSubmitting(true);
       await register(name, email, password);
       // Kayıt başarılı olduğunda Firebase otomatik giriş yapar ve AppNavigator MainTabs'a geçer
-    } catch (error: any) {
+    } catch (error) {
+      const code = error instanceof FirebaseError ? error.code : '';
       let message = 'Kayıt oluşturulamadı. Lütfen tekrar deneyin.';
-      if (error?.code === 'auth/email-already-in-use') {
+      if (code === 'auth/email-already-in-use') {
         message = 'Bu e-posta adresi zaten kayıtlı.';
-      } else if (error?.code === 'auth/weak-password') {
+      } else if (code === 'auth/weak-password') {
         message = 'Şifre en az 6 karakter olmalıdır.';
-      } else if (error?.code === 'auth/invalid-email') {
+      } else if (code === 'auth/invalid-email') {
         message = 'Geçersiz e-posta adresi.';
       }
       Alert.alert('Kayıt Hatası', message);

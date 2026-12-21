@@ -19,6 +19,7 @@ interface ReviewFormProps {
 const STARS = [1, 2, 3, 4, 5];
 const RATING_LABELS = ['', 'Çok kötü', 'Kötü', 'Orta', 'İyi', 'Mükemmel'];
 
+// 1-5 yıldız, yorum ve "izledim" kutusundan oluşan doğrulamalı değerlendirme formu
 export default function ReviewForm({ initialReview, onSubmit }: ReviewFormProps) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -27,6 +28,7 @@ export default function ReviewForm({ initialReview, onSubmit }: ReviewFormProps)
   const [commentError, setCommentError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Daha önce kaydedilmiş not varsa formu onunla doldur
   useEffect(() => {
     if (initialReview) {
       setRating(initialReview.rating);
@@ -35,6 +37,7 @@ export default function ReviewForm({ initialReview, onSubmit }: ReviewFormProps)
     }
   }, [initialReview]);
 
+  // Önce doğrula, hata yoksa notu üst bileşene (DetailScreen) gönder
   const handleSave = async () => {
     const ratingCheck = validateRating(rating);
     const commentCheck = validateComment(comment);
