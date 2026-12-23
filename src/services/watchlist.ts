@@ -5,6 +5,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
@@ -24,6 +25,7 @@ export interface WatchlistItem {
   overview: string;
   watched: boolean;
   addedAt: number;
+  genre_ids?: number[]; // Kişisel öneriler için; eski kayıtlarda olmayabilir
 }
 
 const watchlistCollection = (uid: string) => collection(db, 'users', uid, 'watchlist');
@@ -41,6 +43,7 @@ export const addToWatchlist = async (uid: string, movie: Movie): Promise<void> =
     release_date: movie.release_date ?? '',
     vote_average: movie.vote_average,
     overview: movie.overview ?? '',
+    genre_ids: movie.genre_ids ?? [],
     watched: false,
     addedAt: Date.now(),
   };
@@ -67,6 +70,12 @@ export const subscribeToWatchlist = (
   );
 };
 
+// Listenin tamamını bir kez okur (öneri hesaplamak için)
+export const getWatchlistOnce = async (uid: string): Promise<WatchlistItem[]> => {
+  const snapshot = await getDocs(watchlistCollection(uid));
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as WatchlistItem);
+};
+
 // Detay ekranındaki "Listeme Ekle" butonunun durumu için
 export const isInWatchlist = async (uid: string, movieId: number): Promise<boolean> => {
   const snapshot = await getDoc(watchlistDoc(uid, movieId));
@@ -81,11 +90,17 @@ export const toMovie = (item: WatchlistItem): Movie => ({
   release_date: item.release_date,
   vote_average: item.vote_average,
   overview: item.overview,
+  genre_ids: item.genre_ids,
 });
 
 // UPDATE
 export const setWatched = async (uid: string, movieId: number, watched: boolean) => {
   await updateDoc(watchlistDoc(uid, movieId), { watched });
+};
+
+// Tür bilgisi olmayan eski kaydı tamamlar
+export const saveGenres = async (uid: string, movieId: number, genreIds: number[]) => {
+  await updateDoc(watchlistDoc(uid, movieId), { genre_ids: genreIds });
 };
 
 // DELETE

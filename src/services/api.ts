@@ -93,3 +93,16 @@ export const getMovieTrailerKey = async (movieId: number): Promise<string | null
   }
   return null;
 };
+
+// Filmin tür kodlarını getirir (eski izleme listesi kayıtlarını tamamlamak için)
+export const getMovieGenreIds = async (movieId: number): Promise<number[]> => {
+  if (!API_KEY) {
+    throw new Error('TMDB API anahtarı bulunamadı. Lütfen .env dosyasını kontrol edin.');
+  }
+  const response = await fetch(`${BASE_URL}/movie/${movieId}?api_key=${API_KEY}&language=tr-TR`);
+  if (!response.ok) {
+    throw new Error(`Film bilgisi alınamadı (Hata Kodu: ${response.status})`);
+  }
+  const data: { genres: { id: number }[] } = await response.json();
+  return data.genres.map((g) => g.id);
+};

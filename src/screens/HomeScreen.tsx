@@ -11,10 +11,13 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
+import ForYouRow from '../components/ForYouRow';
 import MovieCard from '../components/MovieCard';
 import MoviePickerModal from '../components/MoviePickerModal';
 import { theme } from '../constants/theme';
 import { getTrendingMovies } from '../services/api';
+import { sortByFavoriteGenres } from '../services/recommendations';
+import { usePreferences } from '../hooks/usePreferences';
 import { Movie } from '../types';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 
@@ -30,20 +33,25 @@ export default function HomeScreen() {
 
   const [pickerVisible, setPickerVisible] = useState(false);
 
+  // Kişisel öneriler (sevilen türler + "Senin İçin" şeridi)
+  const { favoriteGenres, favoriteGenresRef, recommendations, loadPreferences } = usePreferences();
+
   // TMDB'den trend filmleri çeker; isAppend true ise yeni sayfayı listenin sonuna ekler
   const loadMovies = useCallback(async (pageNum: number = 1, isAppend: boolean = false) => {
     try {
       setError('');
       const data = await getTrendingMovies(pageNum);
+      // Her yeni sayfada sevilen türdeki filmler öne alınır
+      const sorted = sortByFavoriteGenres(data.results, favoriteGenresRef.current);
 
       if (isAppend) {
         setMovies((prev) => {
           const existingIds = new Set(prev.map((m) => m.id));
-          const uniqueNew = data.results.filter((m) => !existingIds.has(m.id));
+          const uniqueNew = sorted.filter((m) => !existingIds.has(m.id));
           return [...prev, ...uniqueNew];
         });
       } else {
-        setMovies(data.results);
+        setMovies(sorted);
       }
 
       setPage(data.page);
@@ -52,21 +60,23 @@ export default function HomeScreen() {
       const message = err instanceof Error ? err.message : 'Bilinmeyen bir hata oluştu.';
       setError(message);
     }
-  }, []);
+  }, [favoriteGenresRef]);
 
   // Ekran ilk açıldığında 1. sayfayı yükle (yükleniyor göstergesiyle)
   useEffect(() => {
     const firstLoad = async () => {
       setLoading(true);
+      await loadPreferences(); // Önce tercihler, sonra onlara göre sıralanmış trendler
       await loadMovies(1, false);
       setLoading(false);
     };
     firstLoad();
-  }, [loadMovies]);
+  }, [loadMovies, loadPreferences]);
 
   // Aşağı çekerek yenileme (RefreshControl)
   const handleRefresh = async () => {
     setRefreshing(true);
+    await loadPreferences();
     await loadMovies(1, false);
     setRefreshing(false);
   };
@@ -127,7 +137,18 @@ export default function HomeScreen() {
         ListHeaderComponent={
           <View>
             <Text style={styles.header}>Keşfet</Text>
-            <Text style={styles.subHeader}>Bu haftanın trend filmleri</Text>
+            {favoriteGenres.length > 0 ? (
+              <ForYouRow
+                genreId={favoriteGenres[0]}
+                movies={recommendations}
+                onPress={(movie) => navigation.navigate('Detail', { movie })}
+              />
+            ) : null}
+            <Text style={styles.subHeader}>
+              {favoriteGenres.length > 0
+                ? 'Bu haftanın trendleri · sevdiğin türler önde'
+                : 'Bu haftanın trend filmleri'}
+            </Text>
             {error ? <Text style={styles.inlineError}>{error}</Text> : null}
           </View>
         }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { getGenreNames } from '../constants/genres';
 import { theme } from '../constants/theme';
 import { IMAGE_BASE_URL } from '../services/api';
 import { Movie } from '../types';
@@ -12,6 +13,7 @@ interface MovieCardProps {
 export default function MovieCard({ movie, onPress }: MovieCardProps) {
   const posterUrl = movie.poster_path ? `${IMAGE_BASE_URL}${movie.poster_path}` : null;
   const year = movie.release_date ? movie.release_date.slice(0, 4) : '—';
+  const genres = getGenreNames(movie.genre_ids).join(' · ');
 
   return (
     <TouchableOpacity
@@ -29,6 +31,11 @@ export default function MovieCard({ movie, onPress }: MovieCardProps) {
       <Text style={styles.movieTitle} numberOfLines={2}>
         {movie.title}
       </Text>
+      {genres ? (
+        <Text style={styles.genreText} numberOfLines={1}>
+          {genres}
+        </Text>
+      ) : null}
       <View style={styles.metaRow}>
         <Text style={styles.metaText}>{year}</Text>
         <Text style={styles.rating}>★ {movie.vote_average.toFixed(1)}</Text>
@@ -65,6 +72,12 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.md,
     fontWeight: 'bold',
     marginTop: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.xs,
+  },
+  genreText: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.fontSize.sm,
+    marginTop: 2,
     paddingHorizontal: theme.spacing.xs,
   },
   metaRow: {

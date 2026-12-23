@@ -16,7 +16,8 @@ import { Ionicons } from '@expo/vector-icons';
 import MovieActions from '../components/MovieActions';
 import ReviewForm, { ReviewInput } from '../components/ReviewForm';
 import { theme } from '../constants/theme';
-import { IMAGE_BASE_URL } from '../services/api';
+import { getMovieGenreIds, IMAGE_BASE_URL } from '../services/api';
+import { getGenreNames } from '../constants/genres';
 import {
   addToWatchlist,
   getReview,
@@ -37,9 +38,17 @@ export default function DetailScreen({ route }: Props) {
   const [savedReview, setSavedReview] = useState<Review | null>(null);
   const [inList, setInList] = useState(false);
   const [listBusy, setListBusy] = useState(false);
+  const [genreIds, setGenreIds] = useState<number[]>(movie.genre_ids ?? []);
 
   const posterUrl = movie.poster_path ? `${IMAGE_BASE_URL}${movie.poster_path}` : null;
   const year = movie.release_date ? movie.release_date.slice(0, 4) : '—';
+
+  // Tür bilgisi gelmediyse (ör. eski liste kaydı) TMDB'den al
+  useEffect(() => {
+    if (genreIds.length > 0) return;
+    getMovieGenreIds(movie.id).then(setGenreIds).catch(() => setGenreIds([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [movie.id]);
 
   // READ
   useEffect(() => {
@@ -130,6 +139,15 @@ export default function DetailScreen({ route }: Props) {
           </View>
         </View>
 
+        {/* Tür etiketleri */}
+        <View style={styles.genreRow}>
+          {getGenreNames(genreIds, 4).map((name) => (
+            <View key={name} style={styles.genreChip}>
+              <Text style={styles.genreChipText}>{name}</Text>
+            </View>
+          ))}
+        </View>
+
         <TouchableOpacity
           style={[styles.listButton, inList && styles.listButtonActive]}
           onPress={handleToggleList}
@@ -200,6 +218,21 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.sm,
   },
   metaText: { color: theme.colors.textSecondary, fontSize: theme.fontSize.md },
+  genreRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    marginTop: theme.spacing.sm,
+    gap: theme.spacing.xs,
+  },
+  genreChip: {
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: 12,
+    paddingVertical: 2,
+    paddingHorizontal: theme.spacing.sm,
+  },
+  genreChipText: { color: theme.colors.textSecondary, fontSize: theme.fontSize.sm },
   ratingBadge: {
     flexDirection: 'row',
     alignItems: 'center',
