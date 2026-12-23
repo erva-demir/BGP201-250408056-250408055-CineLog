@@ -13,6 +13,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
 import { getProfilePhoto, removeProfilePhoto, saveProfilePhoto } from '../services/profilePhoto';
+import AvatarPickerModal, { AVATAR_MAP } from './AvatarPickerModal';
 
 interface ProfilePhotoPickerProps {
   uid: string;
@@ -32,6 +33,7 @@ const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
 export default function ProfilePhotoPicker({ uid, initial }: ProfilePhotoPickerProps) {
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [avatarModalVisible, setAvatarModalVisible] = useState(false);
 
   // Kayıtlı fotoğrafı Firestore'dan yükle
   useEffect(() => {
@@ -93,6 +95,20 @@ export default function ProfilePhotoPicker({ uid, initial }: ProfilePhotoPickerP
     }
   };
 
+  const handleSelectAvatar = async (avatarId: string) => {
+    const avatarValue = `avatar:${avatarId}`;
+    setBusy(true);
+    try {
+      await saveProfilePhoto(uid, avatarValue);
+      setPhoto(avatarValue);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Avatar kaydedilemedi.';
+      Alert.alert('Hata', message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleRemove = async () => {
     setBusy(true);
     try {
@@ -107,6 +123,7 @@ export default function ProfilePhotoPicker({ uid, initial }: ProfilePhotoPickerP
 
   const openMenu = () => {
     Alert.alert('Profil Fotoğrafı', 'Fotoğrafı nereden seçmek istersin?', [
+      { text: '3D Avatar Seç', onPress: () => setAvatarModalVisible(true) },
       { text: 'Kamera', onPress: () => pickPhoto('camera') },
       { text: 'Galeri', onPress: () => pickPhoto('gallery') },
       ...(photo ? [{ text: 'Fotoğrafı Kaldır', onPress: handleRemove }] : []),
@@ -114,11 +131,19 @@ export default function ProfilePhotoPicker({ uid, initial }: ProfilePhotoPickerP
     ]);
   };
 
+  // Firestore'daki değer "avatar:..." ise yerel görseli, değilse base64 uri'yi göster
+  const avatarSource =
+    photo && photo.startsWith('avatar:')
+      ? AVATAR_MAP[photo.replace('avatar:', '')]
+      : photo
+      ? { uri: photo }
+      : null;
+
   return (
     <View style={styles.wrapper}>
       <TouchableOpacity onPress={openMenu} disabled={busy} activeOpacity={0.8}>
-        {photo ? (
-          <Image source={{ uri: photo }} style={styles.avatar} />
+        {avatarSource ? (
+          <Image source={avatarSource} style={styles.avatar} />
         ) : (
           <View style={[styles.avatar, styles.avatarEmpty]}>
             <Text style={styles.initial}>{initial}</Text>
@@ -136,6 +161,12 @@ export default function ProfilePhotoPicker({ uid, initial }: ProfilePhotoPickerP
       <TouchableOpacity onPress={openMenu} disabled={busy}>
         <Text style={styles.changeText}>Fotoğraf Değiştir</Text>
       </TouchableOpacity>
+
+      <AvatarPickerModal
+        visible={avatarModalVisible}
+        onClose={() => setAvatarModalVisible(false)}
+        onSelectAvatar={handleSelectAvatar}
+      />
     </View>
   );
 }
