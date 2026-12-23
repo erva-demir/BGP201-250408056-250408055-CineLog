@@ -95,8 +95,10 @@ export default function ProfilePhotoPicker({ uid, initial }: ProfilePhotoPickerP
     }
   };
 
-  const handleSelectAvatar = async (avatarId: string) => {
-    const avatarValue = `avatar:${avatarId}`;
+  const handleSelectAvatar = async (avatarIdOrUrl: string) => {
+    const avatarValue = avatarIdOrUrl.startsWith('http')
+      ? avatarIdOrUrl
+      : `avatar:${avatarIdOrUrl}`;
     setBusy(true);
     try {
       await saveProfilePhoto(uid, avatarValue);
