@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  ImageSourcePropType,
   Modal,
   ScrollView,
   StyleSheet,
@@ -44,7 +45,7 @@ export const AVATAR_LIST = [
   { id: 'cutegirl', label: 'Eğlenceli', source: require('../../assets/avatars/cute-girl.jpg') },
 ];
 
-export const AVATAR_MAP: Record<string, any> = Object.fromEntries(
+export const AVATAR_MAP: Record<string, ImageSourcePropType> = Object.fromEntries(
   AVATAR_LIST.map((item) => [item.id, item.source])
 );
 
