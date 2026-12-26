@@ -2,7 +2,7 @@
 
 **BGP 201 Mobil Programlama – Dönem Projesi**
 
-React Native (Expo) + TypeScript + Firebase + TMDB API ile geliştirilmiş kişisel film takip ve keşif uygulaması.
+React Native (Expo) + TypeScript + Firebase + TMDB API ile geliştirilmiş kişisel film keşif ve takip uygulaması.
 
 ## 👥 Proje ve Öğrenci Bilgileri
 
@@ -16,114 +16,141 @@ React Native (Expo) + TypeScript + Firebase + TMDB API ile geliştirilmiş kişi
 
 ## 🎯 Uygulamanın Amacı
 
-**CineLog**, sinemaseverlerin haftalık trend filmleri keşfetmesini, istediği filmleri aramasını, kişisel izleme listesini bulut ortamında yönetmesini, filmlere özel puan ve notlar eklemesini sağlayan modern bir mobil uygulamadır. Kullanıcılar ayrıca kararsız kaldıklarında rastgele film önerisi alabilir, fragman izleyebilir ve izleme alışkanlıklarını sinefil rozetleriyle takip edebilirler.
+**CineLog**, haftanın trend filmlerini keşfetmeyi, film aramayı, kişisel izleme listesini bulutta tutmayı ve filmlere puan ile not eklemeyi sağlayan bir mobil uygulamadır. Kullanıcı ne izleyeceğine karar veremediğinde rastgele film önerisi alabilir, fragman izleyebilir ve izleme alışkanlıklarını sinefil rozetleriyle takip edebilir.
 
 ## ✨ Özellik Listesi
 
 ### Temel Özellikler
 
-* **Kullanıcı Kimlik Doğrulama (Firebase Auth):** E-posta ve şifre ile kayıt olma, giriş yapma, form doğrulama ve güvenli çıkış yapma.
-* **Keşfet (`HomeScreen`):** TMDB API üzerinden haftalık trend filmlerin `FlatList` ile 2 sütunlu listelenmesi, aşağı çekerek yenileme (pull-to-refresh) ve sayfalama (pagination).
-* **Arama (`SearchScreen`):** TMDB API üzerinden dinamik film arama, yükleniyor ve boş sonuç durumları.
-* **Film Detayı (`DetailScreen`):** Afiş, özet, yıl, TMDB puanı, izleme listesine ekleme/çıkarma ve kişisel yorum/puan kaydetme.
-* **İzleme Listem (`WatchlistScreen`):** Firestore üzerinde gerçek zamanlı CRUD işlemleri (ekleme, listeleme, izlendi olarak güncelleme, silme) ve *Tümü / İzlenecek / İzlendi* filtreleri.
-* **Profil (`ProfileScreen`):** Kullanıcı bilgileri, çıkış yapma ve canlı izleme istatistikleri.
+* **Kayıt ve giriş (Firebase Authentication):** E-posta ve şifre ile kayıt, giriş, çıkış ve form doğrulama.
+* **Keşfet (`HomeScreen`):** Haftalık trend filmler, 2 sütunlu `FlatList`, aşağı çekerek yenileme ve sayfalama.
+* **Arama (`SearchScreen`):** Film adıyla arama, tür filtresi ve kategorilere göre gruplanmış `SectionList`.
+* **Film Detayı (`DetailScreen`):** Afiş, özet, yıl, TMDB puanı, türler, listeye ekleme/çıkarma, kişisel puan ve not.
+* **Listem (`WatchlistScreen`):** Firestore üzerinde ekleme, canlı listeleme, güncelleme ve silme; *Tümü / İzlenecek / İzlendi* filtreleri.
+* **Profil (`ProfileScreen`):** Kullanıcı bilgileri, izleme istatistikleri ve çıkış.
+* **Durum yönetimi:** Yükleniyor, hata ve boş liste durumları.
 
-### Ek Özellikler ve Bonuslar
+### Ek Özellikler
 
-* **Sinefil Seviye & Rozet Sistemi:** İzlenen film sayısına göre dinamik rozet (*İzleyici Adayı, Yeni Başlayan, Film Kurdu, Sinefil Üstadı*), tahmini izleme süresi ve ortalama TMDB puanı.
-* **YouTube Fragman İzleme & Paylaşım:** `DetailScreen` üzerinden tek dokunuşla YouTube fragmanını açma (`Linking`) ve WhatsApp/sosyal medya paylaşımı (`Share` API).
-* **"Ne İzlesem?" Rastgele Film Çarkı:** `HomeScreen` sağ alt köşede yüzen buton (FAB), `Animated` API ile dönen klaket çarkı ve rastgele film önerisi modalı.
-* **Kamera & Galeri ile Profil Fotoğrafı (Bonus):** İzin yönetimiyle birlikte cihaz kamerasından fotoğraf çekme veya galeriden profil fotoğrafı seçme.
+* **"Ne İzlesem?" çarkı:** `Animated` ile dönen klaket ve rastgele film önerisi.
+* **"Senin İçin" önerileri:** İzleme listesindeki türlere göre film önerme ve trendleri sıralama.
+* **Sinefil rozetleri:** İzlenen film sayısına göre *İzleyici Adayı, Yeni Başlayan, Film Kurdu, Sinefil Üstadı*.
+* **Fragman ve paylaşım:** YouTube fragmanını açma (`Linking`) ve filmi paylaşma (`Share`).
+* **Kamera ve galeri:** Profil fotoğrafı seçme, izin isteme ve izin reddini yönetme.
+* **Avatarlar:** 23 hazır avatar veya kişiselleştirilebilir avatar.
+
+## 📱 Ekran Görüntüleri
+
+| Giriş | Keşfet | Arama | Film Detayı |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/ekran-goruntuleri/giris.jpg" width="200" alt="Giriş ekranı"> | <img src="docs/ekran-goruntuleri/kesfet.jpg" width="200" alt="Keşfet ekranı"> | <img src="docs/ekran-goruntuleri/arama.jpg" width="200" alt="Arama ekranı"> | <img src="docs/ekran-goruntuleri/detay.jpg" width="200" alt="Film detay ekranı"> |
+
+| Puan ve Not | Listem | Profil | Ne İzlesem? |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/ekran-goruntuleri/degerlendirme.jpg" width="200" alt="Değerlendirme formu"> | <img src="docs/ekran-goruntuleri/listem.jpg" width="200" alt="Listem ekranı"> | <img src="docs/ekran-goruntuleri/profil.jpg" width="200" alt="Profil ekranı"> | <img src="docs/ekran-goruntuleri/ne-izlesem.jpg" width="200" alt="Ne İzlesem sonucu"> |
+
+## 🎥 Demo Videosu
+
+[Demo videosunu izle](docs/demo-video.mp4)
 
 ## 🛠 Kullanılan Kütüphaneler ve API'ler
 
-* **Çerçeve & Dil:** React Native (Expo), TypeScript
-* **Navigasyon:** `@react-navigation/native`, `@react-navigation/native-stack`, `@react-navigation/bottom-tabs`
-* **Arka Uç & Veritabanı:** Firebase (Authentication & Cloud Firestore)
-* **Harici API:** [TMDB (The Movie Database) API](https://www.themoviedb.org/documentation/api)
-* **İkon & Arayüz:** `@expo/vector-icons` (Ionicons), ortak tema yapısı (`src/constants/theme.ts`)
-* **Cihaz Donanımı:** `expo-image-picker` (Kamera ve galeri izin/seçim yönetimi)
+| Alan | Kullanılan |
+| :--- | :--- |
+| **Çerçeve ve dil** | React Native (Expo), TypeScript |
+| **Navigasyon** | `@react-navigation/native`, `native-stack`, `bottom-tabs` |
+| **Arka uç** | Firebase Authentication, Cloud Firestore |
+| **Film verisi** | [TMDB API](https://www.themoviedb.org/documentation/api) |
+| **Avatar görselleri** | [DiceBear API](https://www.dicebear.com) |
+| **Kamera ve galeri** | `expo-image-picker` |
+| **İkonlar** | `@expo/vector-icons` (Ionicons) |
 
 ## 📂 Proje Klasör Yapısı
+
+```text
 BGP201-250408056-250408055-CineLog/
 ├── App.tsx
 ├── app.json
 ├── package.json
 ├── tsconfig.json
-├── .env                  # Gizli API/Firebase anahtarları (GitHub'a yüklenmez)
+├── .env                  # API anahtarları (GitHub'a yüklenmez)
 ├── .gitignore
 ├── README.md
-├── docs/                 # Ekran görüntüleri, sunum ve demo videosu
+├── assets/               # İkonlar ve avatar görselleri
+├── docs/                 # Ekran görüntüleri ve demo videosu
 └── src/
-├── components/       # Tekrar kullanılan bileşenler (MovieCard, ReviewForm, MovieActions vb.)
-├── constants/        # Tema ve renk tanımları (theme.ts)
-├── context/          # Paylaşılan state (AuthContext.tsx)
-├── navigation/       # AppNavigator.tsx, TabNavigator.tsx
-├── screens/          # 7 Ekran: Login, Register, Home, Search, Detail, Watchlist, Profile
-├── services/         # api.ts, firebase.ts, watchlist.ts
-├── types/            # TypeScript veri modelleri
-└── utils/            # Doğrulama fonksiyonları (validation.ts)
+    ├── components/       # Tekrar kullanılan bileşenler
+    ├── constants/        # Tema ve film türleri
+    ├── context/          # Oturum bilgisi (AuthContext)
+    ├── hooks/            # Kişisel tercihler (usePreferences)
+    ├── navigation/       # AppNavigator, TabNavigator
+    ├── screens/          # 7 ekran
+    ├── services/         # TMDB ve Firebase işlemleri
+    ├── types/            # Veri modelleri
+    └── utils/            # Form doğrulama
+```
 
 ## 🚀 Kurulum ve Çalıştırma Adımları
 
-1. **Depoyu klonlayın:**
+1. Depoyu klonlayın ve klasöre girin:
+
    ```bash
-   git clone [https://github.com/erva-demir/BGP201-250408056-250408055-CineLog.git](https://github.com/erva-demir/BGP201-250408056-250408055-CineLog.git)
+   git clone https://github.com/erva-demir/BGP201-250408056-250408055-CineLog.git
    cd BGP201-250408056-250408055-CineLog
+   ```
 
-   TypeScript kontrolü yapın:
+2. Paketleri kurun:
+
+   ```bash
+   npm install
+   ```
+
+3. Ana klasörde `.env` dosyası oluşturup kendi anahtarlarınızı yazın:
+
+   ```env
+   EXPO_PUBLIC_TMDB_API_KEY=
+   EXPO_PUBLIC_FIREBASE_API_KEY=
+   EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=
+   EXPO_PUBLIC_FIREBASE_PROJECT_ID=
+   EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=
+   EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+   EXPO_PUBLIC_FIREBASE_APP_ID=
+   ```
+
+4. TypeScript kontrolü yapın (isteğe bağlı):
+
+   ```bash
    npx tsc --noEmit
+   ```
 
-   Uygulamayı başlatın:
+5. Uygulamayı başlatın ve QR kodu Expo Go ile okutun:
+
+   ```bash
    npx expo start -c
-   
-   Açılan QR kodu telefonunuzdaki Expo Go uygulaması ile okutarak çalıştırabilirsiniz.
+   ```
 
-   👨‍💻 Görev Dağılımı
-Ekip Üyesi	Sorumluluk Alanları
+## 👨‍💻 Görev Dağılımı
 
-Erva Demir (250408056)	
-• TMDB API entegrasyonu (src/services/api.ts) — trend filmler ve arama servisleri
+**Erva Demir (250408056)**
 
+* TMDB API entegrasyonu (`src/services/api.ts`)
+* Firebase Authentication ve oturum yönetimi (`AuthContext`, `LoginScreen`, `RegisterScreen`, form doğrulama)
+* Navigasyon yapısı (`AppNavigator`, `TabNavigator`)
+* `HomeScreen`: trend listesi, yenileme, sayfalama ve "Ne İzlesem?" çarkı
+* `DetailScreen`: fragman ve paylaşım (`MovieActions`)
+* `ProfileScreen`: istatistikler ve rozet sistemi
+* Avatarlar: hazır avatarlar ve kişiselleştirilebilir avatar (`AvatarPickerModal`)
+* README, `docs/` ve sunum/teslim hazırlığı
 
-• Firebase Authentication & oturum yönetimi (AuthContext.tsx, LoginScreen, RegisterScreen, form doğrulama ve çıkış yapma)
+**Nehir Coskun (250408055)**
 
+* Firestore altyapısı ve izleme listesi servisi (`src/services/watchlist.ts`)
+* `WatchlistScreen`: canlı listeleme, filtreleme, güncelleme ve silme
+* `ReviewForm`: puan ve not kaydetme
+* "Senin İçin" önerileri (`recommendations.ts`, `usePreferences`, `ForYouRow`)
+* Kamera ve galeri entegrasyonu, izin yönetimi
+* `SearchScreen` iyileştirmeleri, arayüz testleri ve hata düzeltmeleri
 
-• Navigasyon yapısı (AppNavigator.tsx, TabNavigator.tsx — Stack + Tab navigasyon)
+## 🤖 Yapay Zekâ Kullanım Beyanı
 
-
-• HomeScreen — 2 sütunlu FlatList, aşağı çekerek yenileme (pull-to-refresh), sayfalama (pagination) ve "Ne İzlesem?" klaket çarkı animasyonu
-
-
-• DetailScreen — YouTube fragman izleme (Linking) ve sosyal medya paylaşım (Share API / MovieActions) özellikleri
-
-
-• ProfileScreen — sinefil istatistikleri ve dinamik seviye rozet sistemi
-
-
-• README.md dokümantasyonu, docs/ altyapısı ve proje sunum/teslim hazırlığı
-
-Nehir (250408055)	
-• Firestore altyapısı ve izleme listesi CRUD servisi (src/services/watchlist.ts)
-
-
-• WatchlistScreen — gerçek zamanlı listeleme, izlendi/izlenecek filtreleme, güncelleme ve silme
-
-
-• ReviewForm — film puanlama ve kişisel not kaydetme yapısı
-
-
-• Kamera & galeri entegrasyonu (expo-image-picker) — izin yönetimiyle profil fotoğrafı seçme ve yükleme
-
-
-• SearchScreen iyileştirmeleri, arayüz testleri ve hata düzeltmeleri (bugfix)
-
-📱 Ekran Görüntüleri
-(Arayüz güncellemeleri tamamlandıktan sonra final ekran görüntüleri docs/ klasörüne eklenecektir.)
-
-🎥 Demo Videosu
-Demo Video (2-3 dk): docs/demo-video.mp4 (Arayüz güncellemelerinden sonra eklenecektir)
-
-🤖 Yapay Zekâ Kullanım Beyanı
-Bu proje geliştirilirken hata ayıklama (TypeScript tip uyuşmazlıkları ve Expo yapılandırması), arayüz tasarım önerileri, ve README.md dokümantasyonunun düzenlenmesi aşamalarında yapay zekâ araçlarından yardımcı olarak faydalanılmıştır. Üretilen ve önerilen tüm kodlar ekip üyeleri tarafından incelenmiş, test edilmiş ve projeye entegre edilmiştir.
+Bu projede yapay zekâ araçlarından yardımcı olarak yararlanılmıştır. Kullanıldığı yerler: hata ayıklama (TypeScript tip uyuşmazlıkları ve Expo yapılandırması), arayüz tasarım önerileri, son kod düzenlemeleri (`any` tiplerinin kaldırılması ve gereksiz yorumların silinmesi), README düzenlemesi ve proje sunumunun hazırlanması. Üretilen ve önerilen tüm kodlar ekip üyeleri tarafından incelenmiş, test edilmiş ve projeye entegre edilmiştir.
