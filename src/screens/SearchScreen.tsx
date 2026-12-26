@@ -46,7 +46,7 @@ export default function SearchScreen() {
     return pairs;
   };
 
-  // SectionList vitrini için 2 popüler kategoriyi çeker (Bonus +1 puan)
+  // SectionList vitrini için 2 popüler kategoriyi çeker
   const loadSections = useCallback(async () => {
     try {
       setError('');
@@ -207,7 +207,7 @@ export default function SearchScreen() {
           }
         />
       ) : (
-        /* Varsayılan Görünüm: Kategoriye Göre Gruplanmış SectionList (Bonus +1 Puan) */
+        /* Varsayılan Görünüm: Kategoriye Göre Gruplanmış SectionList */
         <SectionList
           sections={sections}
           keyExtractor={(pair, index) => pair.map((m) => m.id).join('-') + index}

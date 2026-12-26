@@ -4,6 +4,7 @@ import {
   Alert,
   Animated,
   Dimensions,
+  DimensionValue,
   Easing,
   Image,
   KeyboardAvoidingView,
@@ -119,7 +120,7 @@ function SnowOverlay({ enabled }: { enabled: boolean }) {
 }
 
 // Doğal, yumuşak ve kabarık kar yığını (e-posta kutusunun üstü için)
-const SNOW_MOUNDS = [
+const SNOW_MOUNDS: { left: DimensionValue; width: number; height: number }[] = [
   { left: '2%', width: 42, height: 10 },
   { left: '13%', width: 54, height: 13 },
   { left: '28%', width: 48, height: 11 },
@@ -336,7 +337,7 @@ export default function LoginScreen({ navigation }: Props) {
                         style={[
                           styles.snowMound,
                           {
-                            left: mound.left as any,
+                            left: mound.left,
                             width: mound.width,
                             height: mound.height,
                           },
