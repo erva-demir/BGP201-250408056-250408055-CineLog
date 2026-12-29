@@ -53,6 +53,10 @@ React Native (Expo) + TypeScript + Firebase + TMDB API ile geliştirilmiş kişi
 
 [Demo videosunu izle](docs/demo-video.mp4)
 
+## 📊 Proje Sunumu
+
+[Sunumu görüntüle](docs/sunum.pdf)
+
 ## 🛠 Kullanılan Kütüphaneler ve API'ler
 
 | Alan | Kullanılan |
